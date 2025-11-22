@@ -1,0 +1,242 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #fef6f8 0%, #fceef1 100%);
+    color: #333;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Основной контейнер */
+.app-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+    min-height: 80vh;
+}
+
+/* Хедер */
+.app-header {
+    grid-column: 1 / -1;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.app-title {
+    font-size: 2.5rem;
+    color: #f0959ab7;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Блок со счетом */
+#score-container {
+    font-size: 1.5rem;
+    color: #f0959ab7;
+    font-weight: 600;
+}
+
+/* Игровое поле */
+#game-container {
+    width: 320px;
+    height: 320px;
+    background: white;
+    border-radius: 20px;
+    padding: 15px;
+    box-shadow: 0 8px 25px rgba(240, 149, 171, 0.15);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-gap: 15px;
+    position: relative;
+}
+
+/* Плитки */
+.tile {
+    background: #fceef1;
+    border-radius: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: #71394a;
+    user-select: none;
+    transition: all 0.15s ease-in-out;
+    position: relative;
+}
+
+/* Анимация появления плитки */
+.tile-new {
+    animation: appear 0.2s ease-in-out;
+}
+
+/* Анимация слияния плиток */
+.tile-merged {
+    animation: pop 0.2s ease-in-out;
+    z-index: 10;
+}
+
+@keyframes appear {
+    0% {
+        opacity: 0;
+        transform: scale(0);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes pop {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Цвета плиток по значению */
+.tile-2 { background: #fae0e6; color: #b85a70; }
+.tile-4 { background: #f7c6d4; color: #9a4360; }
+.tile-8 { background: #f39ca3; color: white; }
+.tile-16 { background: #f27a80; color: white; }
+.tile-32 { background: #ed6471; color: white; }
+.tile-64 { background: #ed415d; color: white; }
+.tile-128 { background: #c33c52; color: white; font-size: 1.6rem; }
+.tile-256 { background: #a4344c; color: white; font-size: 1.6rem; }
+.tile-512 { background: #7f2c45; color: white; font-size: 1.6rem; }
+.tile-1024 { background: #592436; color: white; font-size: 1.3rem; }
+.tile-2048 { background: #3d1a28; color: white; font-size: 1.3rem; }
+
+/* Модальные окна */
+.hidden {
+    display: none;
+}
+
+#game-over-modal, #leaderboard-modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 20px;
+    padding: 30px 40px;
+    width: 350px;
+    box-shadow: 0 12px 30px rgba(240, 149, 171, 0.3);
+    text-align: center;
+}
+
+#player-name-input {
+    width: 80%;
+    padding: 10px 15px;
+    margin: 20px 0;
+    border: 2px solid #f0d0d6;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+#player-name-input:focus {
+    outline: none;
+    border-color: #f0959ab7;
+    box-shadow: 0 0 0 3px rgba(240, 149, 171, 0.2);
+}
+
+button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #f0959ab7;
+    color: white;
+    margin: 10px 5px 0 5px;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+}
+
+button:hover:not(:disabled) {
+    background: #e0818e;
+    box-shadow: 0 5px 15px rgba(240, 149, 171, 0.3);
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+/* Кнопки управления на мобильных */
+#mobile-controls {
+    width: 320px;
+    margin: 15px auto;
+    display: flex;
+    justify-content: space-around;
+}
+
+#mobile-controls button {
+    font-size: 2rem;
+    width: 55px;
+    height: 55px;
+    border-radius: 15px;
+    background: #f0959ab7;
+    color: white;
+    border: none;
+    transition: background 0.3s ease;
+}
+
+#mobile-controls button:hover {
+    background: #e0818e;
+}
+
+/* Кнопки Undo и Show Leaderboard */
+#undo, #show-leaderboard {
+    width: 160px;
+    margin: 10px 10px 0 10px;
+}
+
+/* Таблица лидеров */
+.leaderboard-table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+.leaderboard-table th, .leaderboard-table td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.leaderboard-table th {
+    background-color: #f0959ab7;
+    color: white;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .app-container {
+        grid-template-columns: 1fr;
+    }
+    
+    #game-container {
+        margin: 0 auto;
+    }
+}
