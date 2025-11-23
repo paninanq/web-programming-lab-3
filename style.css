@@ -125,7 +125,7 @@ body {
     display: none;
 }
 
-#game-over-modal, #leaderboard-modal {
+#game-over-modal {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
     background-color: rgba(0,0,0,0.5);
@@ -207,27 +207,55 @@ button:disabled {
 }
 
 /* Кнопки Undo и Show Leaderboard */
-#undo, #show-leaderboard {
+#undo {
     width: 160px;
     margin: 10px 10px 0 10px;
 }
 
 /* Таблица лидеров */
+.leaderboard-container {
+    grid-column: 1 / -1;
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 25px rgba(240, 149, 171, 0.15);
+    margin-bottom: 20px;
+}
+
+.leaderboard-container h2 {
+    text-align: center;
+    color: #f0959ab7;
+    margin-bottom: 15px;
+}
+
 .leaderboard-table {
     width: 100%;
-    margin-top: 20px;
     border-collapse: collapse;
 }
 
 .leaderboard-table th, .leaderboard-table td {
-    padding: 8px;
+    padding: 10px;
     text-align: left;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid #f0d0d6;
 }
 
 .leaderboard-table th {
     background-color: #f0959ab7;
     color: white;
+    font-weight: 600;
+}
+
+.leaderboard-table tr:nth-child(even) {
+    background-color: #fef6f8;
+}
+
+.leaderboard-table tr:hover {
+    background-color: #fceef1;
+}
+
+#btn-new-game {
+    padding: 8px 15px;
+    font-size: 0.9rem;
 }
 
 /* Адаптивность */

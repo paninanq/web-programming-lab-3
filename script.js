@@ -13,11 +13,9 @@ let rememberedPlayerName = "";
 let gameContainer;
 let scoreValue;
 let gameOverModal;
-let leaderboardModal;
 let mobileControls;
 let playerNameInput;
 let saveScoreBtn;
-let showLeaderboardBtn;
 let rememberMeCheckbox;
 
 // Инициализация
@@ -65,10 +63,6 @@ function buildLayout() {
     const btnUndo = create("button", "btn");
     btnUndo.id = "btn-undo";
     btnUndo.textContent = "Отменить ход";
-
-    showLeaderboardBtn = create("button", "btn");
-    showLeaderboardBtn.id = "btn-show-leaderboard";
-    showLeaderboardBtn.textContent = "Таблица лидеров";
 
     const mobile = create("div", "mobile-controls");
     mobile.id = "mobile-controls";
@@ -122,15 +116,13 @@ function buildLayout() {
 
     gameOverModal.appendChild(modalOverContent);
 
-    leaderboardModal = create("div", "modal hidden");
-    leaderboardModal.id = "leaderboard-modal";
-
-    const modalLbContent = create("div", "modal-content");
-    modalLbContent.appendChild(create("h2", "", "Лучшие результаты"));
+    const leaderboardContainer = create("div", "leaderboard-container");
+    const leaderboardTitle = create("h2", "", "Таблица лидеров");
+    leaderboardContainer.appendChild(leaderboardTitle);
 
     const leaderboardTable = create("table", "leaderboard-table");
     leaderboardTable.id = "leaderboard-table";
-    
+
     const tableHeader = create("thead");
     const headerRow = create("tr");
     headerRow.appendChild(create("th", "", "Имя"));
@@ -138,32 +130,25 @@ function buildLayout() {
     headerRow.appendChild(create("th", "", "Дата"));
     tableHeader.appendChild(headerRow);
     leaderboardTable.appendChild(tableHeader);
-    
+
     const tableBody = create("tbody");
     tableBody.id = "leaderboard-body";
     leaderboardTable.appendChild(tableBody);
-    
-    modalLbContent.appendChild(leaderboardTable);
 
-    const closeLb = create("button", "btn", "Закрыть");
-    closeLb.id = "close-leaderboard";
-    modalLbContent.appendChild(closeLb);
-
-    leaderboardModal.appendChild(modalLbContent);
+    leaderboardContainer.appendChild(leaderboardTable);
 
     container.append(
         header,
+        leaderboardContainer,
         gameContainer,
         btnNew,
         btnUndo,
-        showLeaderboardBtn,
         mobile
     );
 
     app.append(
         container,
-        gameOverModal,
-        leaderboardModal
+        gameOverModal
     );
 }
 
@@ -174,7 +159,6 @@ function createLayout() {
     gameContainer = document.getElementById("game-container");
     scoreValue = document.getElementById("score-value");
     gameOverModal = document.getElementById("game-over-modal");
-    leaderboardModal = document.getElementById("leaderboard-modal");
     mobileControls = document.getElementById("mobile-controls");
 
     createBoard();
@@ -378,31 +362,6 @@ function hideGameOverModal() {
     mobileControls.classList.remove("hidden");
 }
 
-function showLeaderboard() {
-    updateLeaderboardDisplay();
-    leaderboardModal.style.display = "flex";
-    leaderboardModal.classList.remove("hidden");
-    mobileControls.classList.add("hidden");
-}
-
-function hideLeaderboard() {
-    leaderboardModal.style.display = "none";
-    leaderboardModal.classList.add("hidden");
-    mobileControls.classList.remove("hidden");
-}
-
-// Доска лидеров
-function loadLeaderboard() {
-    const savedLeaderboard = localStorage.getItem("2048_leaderboard");
-    if (savedLeaderboard) {
-        leaderboard = JSON.parse(savedLeaderboard);
-    }
-}
-
-function saveLeaderboard() {
-    localStorage.setItem("2048_leaderboard", JSON.stringify(leaderboard));
-}
-
 function updateLeaderboardDisplay() {
     const leaderboardBody = document.getElementById("leaderboard-body");
     leaderboardBody.innerHTML = "";
@@ -419,6 +378,18 @@ function updateLeaderboardDisplay() {
     });
 }
 
+// Доска лидеров
+function loadLeaderboard() {
+    const savedLeaderboard = localStorage.getItem("2048_leaderboard");
+    if (savedLeaderboard) {
+        leaderboard = JSON.parse(savedLeaderboard);
+    }
+}
+
+function saveLeaderboard() {
+    localStorage.setItem("2048_leaderboard", JSON.stringify(leaderboard));
+}
+
 // Сохранение результата для доски лидеров
 function saveScoreToLeaderboard(name) {
     const entry = {
@@ -429,6 +400,7 @@ function saveScoreToLeaderboard(name) {
     
     leaderboard.push(entry);
     saveLeaderboard();
+    updateLeaderboardDisplay(); // Обновляем таблицу лидеров после сохранения
     
     if (rememberMeCheckbox.checked) {
         savePlayerName(name);
@@ -507,7 +479,7 @@ function loadGame() {
     if (gameOver) showGameOverModal();
     else {
         hideGameOverModal();
-        hideLeaderboard();
+        updateLeaderboardDisplay()
     }
 }
 
@@ -519,7 +491,7 @@ function startNewGame() {
     gameOver = false;
 
     hideGameOverModal();
-    hideLeaderboard();
+    updateLeaderboardDisplay()
 
     createBoard();
     updateScore(0);
@@ -598,7 +570,6 @@ function setupEvents() {
         startY = null;
     }, { passive: true }); 
 
-    document.getElementById("close-leaderboard").onclick = hideLeaderboard;
     document.getElementById("close-game-over").onclick = () => {
         hideGameOverModal();
         startNewGame();
@@ -606,9 +577,7 @@ function setupEvents() {
 
     document.getElementById("btn-new-game").onclick = startNewGame;
     document.getElementById("btn-undo").onclick = undo;
-    
-    showLeaderboardBtn.onclick = showLeaderboard;
-    
+        
     saveScoreBtn.onclick = () => {
         const playerName = playerNameInput.value.trim();
         if (playerName) {
