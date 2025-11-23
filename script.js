@@ -390,3 +390,70 @@ function hideLeaderboard() {
     leaderboardModal.classList.add("hidden");
     mobileControls.classList.remove("hidden");
 }
+
+// Доска лидеров
+function loadLeaderboard() {
+    const savedLeaderboard = localStorage.getItem("2048_leaderboard");
+    if (savedLeaderboard) {
+        leaderboard = JSON.parse(savedLeaderboard);
+    }
+}
+
+function saveLeaderboard() {
+    localStorage.setItem("2048_leaderboard", JSON.stringify(leaderboard));
+}
+
+function updateLeaderboardDisplay() {
+    const leaderboardBody = document.getElementById("leaderboard-body");
+    leaderboardBody.innerHTML = "";
+    
+    const sortedLeaderboard = [...leaderboard].sort((a, b) => b.score - a.score);
+    const topTen = sortedLeaderboard.slice(0, 10);
+    
+    topTen.forEach((entry, index) => {
+        const row = create("tr");
+        row.appendChild(create("td", "", entry.name));
+        row.appendChild(create("td", "", entry.score));
+        row.appendChild(create("td", "", new Date(entry.date).toLocaleDateString()));
+        leaderboardBody.appendChild(row);
+    });
+}
+
+// Сохранение результата для доски лидеров
+function saveScoreToLeaderboard(name) {
+    const entry = {
+        name: name,
+        score: score,
+        date: new Date().toISOString()
+    };
+    
+    leaderboard.push(entry);
+    saveLeaderboard();
+    
+    if (rememberMeCheckbox.checked) {
+        savePlayerName(name);
+    } else {
+        localStorage.removeItem("2048_playerName");
+        rememberedPlayerName = "";
+    }
+    
+    playerNameInput.style.display = "none";
+    rememberMeCheckbox.parentElement.style.display = "none";
+    saveScoreBtn.style.display = "none";
+    
+    const successMessage = create("p", "", "Ваш рекорд сохранен!");
+    successMessage.id = "success-message";
+    document.querySelector("#game-over-modal .modal-content").insertBefore(
+        successMessage, 
+        document.getElementById("close-game-over")
+    );
+}
+
+function savePlayerName(name) {
+    localStorage.setItem("2048_playerName", name);
+    rememberedPlayerName = name;
+}
+
+function loadPlayerName() {
+    rememberedPlayerName = localStorage.getItem("2048_playerName") || "";
+}
