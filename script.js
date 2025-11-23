@@ -36,6 +36,12 @@ function create(tag, className, text) {
     return el;
 }
 
+function clearElement(element) {
+    while (element.firstChild) {
+        element.removeChild(element.firstChild);
+    }
+}
+
 // Разметка
 function buildLayout() {
     const app = document.getElementById("app");
@@ -167,7 +173,7 @@ function createLayout() {
 
 function createBoard() {
     board = [];
-    gameContainer.innerHTML = "";
+    clearElement(gameContainer);
 
     for (let i = 0; i < GRID_SIZE; i++) {
         board[i] = [];
@@ -364,7 +370,7 @@ function hideGameOverModal() {
 
 function updateLeaderboardDisplay() {
     const leaderboardBody = document.getElementById("leaderboard-body");
-    leaderboardBody.innerHTML = "";
+    clearElement(leaderboardBody);
     
     const sortedLeaderboard = [...leaderboard].sort((a, b) => b.score - a.score);
     const topTen = sortedLeaderboard.slice(0, 10);
