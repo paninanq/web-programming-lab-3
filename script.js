@@ -168,3 +168,225 @@ function buildLayout() {
 }
 
 buildLayout();
+
+// Функции создания layout
+function createLayout() {
+    gameContainer = document.getElementById("game-container");
+    scoreValue = document.getElementById("score-value");
+    gameOverModal = document.getElementById("game-over-modal");
+    leaderboardModal = document.getElementById("leaderboard-modal");
+    mobileControls = document.getElementById("mobile-controls");
+
+    createBoard();
+    updateScore(0);
+}
+
+function createBoard() {
+    board = [];
+    gameContainer.innerHTML = "";
+
+    for (let i = 0; i < GRID_SIZE; i++) {
+        board[i] = [];
+        for (let j = 0; j < GRID_SIZE; j++) {
+            board[i][j] = 0;
+
+            let tile = document.createElement("div");
+            tile.classList.add("tile");
+            tile.setAttribute("id", `tile-${i}-${j}`);
+            gameContainer.appendChild(tile);
+        }
+    }
+}
+
+// Функция обновления доски
+function updateBoard(animate = true) {
+    for (let i = 0; i < GRID_SIZE; i++) {
+        for (let j = 0; j < GRID_SIZE; j++) {
+            const tile = document.getElementById(`tile-${i}-${j}`);
+            const value = board[i][j];
+            const oldValue = tile.textContent ? parseInt(tile.textContent) : 0;
+
+            tile.className = "tile";
+
+            if (value !== 0) {
+                tile.classList.add(`tile-${value}`);
+                tile.textContent = value;
+                
+                if (animate && oldValue === 0) {
+                    tile.classList.add("tile-new");
+                }
+                
+                if (animate && oldValue !== 0 && oldValue !== value) {
+                    tile.classList.add("tile-merged");
+                }
+            } else {
+                tile.textContent = "";
+            }
+        }
+    }
+}
+
+// Функция подсчета очков
+function updateScore(newScore) {
+    score = newScore;
+    scoreValue.textContent = score;
+}
+
+// Создание новой плитки
+function spawnTile() {
+    let empty = [];
+
+    for (let i = 0; i < GRID_SIZE; i++)
+        for (let j = 0; j < GRID_SIZE; j++)
+            if (board[i][j] === 0) empty.push({ i, j });
+
+    if (empty.length === 0) return;
+
+    let { i, j } = empty[Math.floor(Math.random() * empty.length)];
+    board[i][j] = Math.random() < 0.9 ? 2 : 4;
+
+    updateBoard();
+}
+
+// Логика игры
+function move(direction) {
+    if (gameOver) return;
+
+    saveState();
+    let moved = false;
+    let newBoard = JSON.parse(JSON.stringify(board));
+
+    const rotateBoard = () => {
+        board = board[0].map((_, i) => board.map(row => row[i]));
+    };
+
+    const reverseRows = () => {
+        board = board.map(row => row.reverse());
+    };
+
+    const processRow = (row) => {
+        row = row.filter(v => v !== 0);
+        for (let i = 0; i < row.length - 1; i++) {
+            if (row[i] === row[i + 1]) {
+                row[i] *= 2;
+                updateScore(score + row[i]);
+                row.splice(i + 1, 1);
+            }
+        }
+        while (row.length < GRID_SIZE) row.push(0);
+        return row;
+    };
+
+    if (direction === "left") {
+        board = board.map(processRow);
+        moved = true;
+    }
+    if (direction === "right") {
+        reverseRows();
+        board = board.map(processRow);
+        reverseRows();
+        moved = true;
+    }
+    if (direction === "up") {
+        rotateBoard();
+        board = board.map(processRow);
+        rotateBoard();
+        rotateBoard();
+        rotateBoard();
+        moved = true;
+    }
+    if (direction === "down") {
+        rotateBoard();
+        reverseRows();
+        board = board.map(processRow);
+        reverseRows();
+        rotateBoard();
+        rotateBoard();
+        rotateBoard();
+        moved = true;
+    }
+
+    let boardChanged = false;
+    for (let i = 0; i < GRID_SIZE; i++) {
+        for (let j = 0; j < GRID_SIZE; j++) {
+            if (newBoard[i][j] !== board[i][j]) {
+                boardChanged = true;
+                break;
+            }
+        }
+        if (boardChanged) break;
+    }
+
+    if (moved && boardChanged) {
+        spawnTile();
+        saveGame();
+        checkGameOver();
+    } else {
+        history.pop(); 
+    }
+
+    updateBoard();
+}
+
+// Завершение игры
+function checkGameOver() {
+    for (let r = 0; r < GRID_SIZE; r++)
+        for (let c = 0; c < GRID_SIZE; c++)
+            if (board[r][c] === 0) return;
+
+    for (let r = 0; r < GRID_SIZE; r++)
+        for (let c = 0; c < GRID_SIZE - 1; c++)
+            if (board[r][c] === board[r][c + 1]) return;
+
+    for (let r = 0; r < GRID_SIZE - 1; r++)
+        for (let c = 0; c < GRID_SIZE; c++)
+            if (board[r][c] === board[r + 1][c]) return;
+
+    gameOver = true;
+    showGameOverModal();
+}
+
+// Результаты
+function showGameOverModal() {
+    document.getElementById("game-over-message").textContent = `Ваш счёт: ${score}`;
+    
+    if (rememberedPlayerName) {
+        playerNameInput.value = rememberedPlayerName;
+        rememberMeCheckbox.checked = true;
+    } else {
+        playerNameInput.value = "";
+        rememberMeCheckbox.checked = false;
+    }
+    
+    playerNameInput.style.display = "block";
+    rememberMeCheckbox.parentElement.style.display = "flex";
+    saveScoreBtn.style.display = "inline-block";
+    
+    const successMessage = document.getElementById("success-message");
+    if (successMessage) {
+        successMessage.remove();
+    }
+
+    gameOverModal.style.display = "flex";
+    gameOverModal.classList.remove("hidden");
+    mobileControls.classList.add("hidden");
+}
+
+function hideGameOverModal() {
+    gameOverModal.style.display = "none";
+    gameOverModal.classList.add("hidden");
+    mobileControls.classList.remove("hidden");
+}
+
+function showLeaderboard() {
+    updateLeaderboardDisplay();
+    leaderboardModal.style.display = "flex";
+    leaderboardModal.classList.remove("hidden");
+    mobileControls.classList.add("hidden");
+}
+
+function hideLeaderboard() {
+    leaderboardModal.style.display = "none";
+    leaderboardModal.classList.add("hidden");
+    mobileControls.classList.remove("hidden");
+}
