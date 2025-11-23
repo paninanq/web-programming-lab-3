@@ -457,3 +457,77 @@ function savePlayerName(name) {
 function loadPlayerName() {
     rememberedPlayerName = localStorage.getItem("2048_playerName") || "";
 }
+
+// Сохранение текущего счета
+function saveState() {
+    history.push({
+        board: JSON.parse(JSON.stringify(board)),
+        score: score
+    });
+    if (history.length > 20) history.shift();
+}
+
+function undo() {
+    if (history.length === 0 || gameOver) return;
+    
+    const lastState = history.pop();
+    board = lastState.board;
+    updateScore(lastState.score); // Восстанавливаем счёт
+    
+    updateBoard(false);
+}
+
+// Сохранение состояния
+function saveGame() {
+    localStorage.setItem("2048_board", JSON.stringify(board));
+    localStorage.setItem("2048_score", score);
+    localStorage.setItem("2048_history", JSON.stringify(history));
+    localStorage.setItem("2048_gameOver", gameOver ? "true" : "false");
+}
+
+function loadGame() {
+    let savedBoard = JSON.parse(localStorage.getItem("2048_board"));
+    let savedScore = Number(localStorage.getItem("2048_score"));
+    let savedHistory = JSON.parse(localStorage.getItem("2048_history"));
+    let savedGameOver = localStorage.getItem("2048_gameOver") === "true";
+
+    if (!savedBoard || savedBoard.length !== GRID_SIZE) {
+        startNewGame();
+        return;
+    }
+
+    board = savedBoard;
+    score = savedScore || 0;
+    history = savedHistory || [];
+    gameOver = savedGameOver;
+
+    updateBoard(false);
+    updateScore(score);
+
+    if (gameOver) showGameOverModal();
+    else {
+        hideGameOverModal();
+        hideLeaderboard();
+    }
+}
+
+// Новая игра
+function startNewGame() {
+    board = board.map(r => r.map(() => 0));
+    score = 0;
+    history = [];
+    gameOver = false;
+
+    hideGameOverModal();
+    hideLeaderboard();
+
+    createBoard();
+    updateScore(0);
+
+    const tileCount = Math.floor(Math.random() * 3) + 1;
+    for (let i = 0; i < tileCount; i++) {
+        spawnTile();
+    }
+    
+    saveGame();
+}
