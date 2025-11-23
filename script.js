@@ -560,6 +560,44 @@ function setupEvents() {
     document.getElementById("btn-left").onclick = () => move("left");
     document.getElementById("btn-right").onclick = () => move("right");
 
+    let startX, startY;
+
+    gameContainer.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    gameContainer.addEventListener('touchend', (e) => {
+        if (!startX || !startY) return;
+
+        let endX = e.changedTouches[0].clientX;
+        let endY = e.changedTouches[0].clientY;
+
+        let diffX = startX - endX;
+        let diffY = startY - endY;
+
+        if (Math.abs(diffX) > Math.abs(diffY)) {
+            if (diffX > 0) {
+                // Свайп влево
+                move("left");
+            } else {
+                // Свайп вправо
+                move("right");
+            }
+        } else {
+            if (diffY > 0) {
+                // Свайп вверх
+                move("up");
+            } else {
+                // Свайп вниз
+                move("down");
+            }
+        }
+
+        startX = null;
+        startY = null;
+    }, { passive: true }); 
+
     document.getElementById("close-leaderboard").onclick = hideLeaderboard;
     document.getElementById("close-game-over").onclick = () => {
         hideGameOverModal();
