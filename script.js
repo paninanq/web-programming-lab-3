@@ -531,3 +531,59 @@ function startNewGame() {
     
     saveGame();
 }
+
+// Обработчики событий
+function setupEvents() {
+    document.addEventListener("keydown", (e) => {
+        switch (e.key) {
+            case "ArrowUp": 
+                e.preventDefault();
+                move("up"); 
+                break;
+            case "ArrowDown": 
+                e.preventDefault();
+                move("down"); 
+                break;
+            case "ArrowLeft": 
+                e.preventDefault();
+                move("left"); 
+                break;
+            case "ArrowRight": 
+                e.preventDefault();
+                move("right"); 
+                break;
+        }
+    });
+
+    document.getElementById("btn-up").onclick = () => move("up");
+    document.getElementById("btn-down").onclick = () => move("down");
+    document.getElementById("btn-left").onclick = () => move("left");
+    document.getElementById("btn-right").onclick = () => move("right");
+
+    document.getElementById("close-leaderboard").onclick = hideLeaderboard;
+    document.getElementById("close-game-over").onclick = () => {
+        hideGameOverModal();
+        startNewGame();
+    };
+
+    document.getElementById("btn-new-game").onclick = startNewGame;
+    document.getElementById("btn-undo").onclick = undo;
+    
+    showLeaderboardBtn.onclick = showLeaderboard;
+    
+    saveScoreBtn.onclick = () => {
+        const playerName = playerNameInput.value.trim();
+        if (playerName) {
+            saveScoreToLeaderboard(playerName);
+        } else {
+            playerNameInput.style.borderColor = "red";
+            playerNameInput.placeholder = "Пожалуйста, введите имя";
+        }
+    };
+    
+    playerNameInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+            saveScoreBtn.click();
+        }
+    });
+}
